@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Smart Broadcaster - Media & Anti-Bot Protection</title>
+  <meta name="description" content="Aplikasi broadcast WhatsApp modern dengan lampiran media foto/PDF dan fitur proteksi anti-banned jeda acak.">
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Socket.IO -->
+  <script src="/socket.io/socket.io.js"></script>
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark-theme">
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo">
+          <div class="logo-icon">
+            <i data-lucide="send"></i>
+          </div>
+          <div class="brand-text">
+            <h2>WA Broadcast</h2>
+            <span class="badge-pro">PRO SMART</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="broadcast">
+          <i data-lucide="send"></i>
+          <span>Kirim Broadcast</span>
+        </button>
+        <button class="nav-item" data-tab="contacts">
+          <i data-lucide="users"></i>
+          <span>Kontak & File</span>
+          <span class="nav-badge" id="sidebarContactCount">0</span>
+        </button>
+        <button class="nav-item" data-tab="templates">
+          <i data-lucide="layout-template"></i>
+          <span>Template Pesan</span>
+        </button>
+        <button class="nav-item" data-tab="history">
+          <i data-lucide="history"></i>
+          <span>Riwayat & Laporan</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <i data-lucide="shield-check"></i>
+          <span>Proteksi Anti-Bot</span>
+        </button>
+        <button class="nav-item" data-tab="device">
+          <i data-lucide="smartphone"></i>
+          <span>Perangkat WA</span>
+          <span class="status-dot" id="sidebarStatusDot"></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="device-card-mini" id="miniDeviceCard" onclick="switchTab('device')">
+          <div class="device-status-indicator" id="miniStatusIndicator"></div>
+          <div class="device-info-text">
+            <span class="device-title" id="miniDeviceTitle">Menghubungkan...</span>
+            <span class="device-phone" id="miniDevicePhone">Klik untuk QR</span>
+          </div>
+          <i data-lucide="chevron-right" class="chevron-icon"></i>
+        </div>
+        <div style="margin-top: 12px; text-align: center; font-size: 0.72rem; color: var(--text-muted);">
+          Dev by <a href="https://github.com/codebysaad" target="_blank" style="color: var(--wa-green); text-decoration: none; font-weight: 600;">Kudus Dev</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="pageTitle">Kirim Pesan Massal</h1>
+          <p id="pageSubtitle">Kirim pesan WhatsApp dengan foto, dokumen PDF, dan sistem anti-banned</p>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="anti-bot-pill" title="Proteksi Anti-Banned Aktif">
+            <i data-lucide="shield-alert"></i>
+            <span id="topbarDelaySummary">Jeda: 5 - 12 dtk</span>
+          </div>
+          <button class="btn-device-status" id="topbarDeviceBtn" onclick="switchTab('device')">
+            <span class="status-pulse" id="topbarStatusPulse"></span>
+            <span id="topbarDeviceStatus">Memeriksa WA...</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB CONTENT CONTAINER -->
+      <div class="tab-content-container">
+
+        <!-- ================= TAB 1: BROADCAST ================= -->
+        <section id="tab-broadcast" class="tab-pane active">
+          <div class="broadcast-grid">
+            <!-- Left Column: Composer Form -->
+            <div class="composer-card">
+              <div class="card-header">
+                <div class="header-left">
+                  <div class="icon-wrap"><i data-lucide="message-square"></i></div>
+                  <div>
+                    <h3>Penyusun Pesan</h3>
+                    <p>Tulis pesan, sisipkan variabel, dan unggah lampiran media</p>
+                  </div>
+                </div>
+                <div class="header-right">
+                  <button type="button" class="btn-ghost btn-sm" onclick="openTemplateSelectorModal()">
+                    <i data-lucide="folder-open"></i> Pilih Template
+                  </button>
+                </div>
+              </div>
+
+              <form id="broadcastForm" onsubmit="event.preventDefault(); startBroadcast();">
+                <!-- Campaign Name -->
+                <div class="form-group">
+                  <label for="campaignName">Nama Kampanye / Broadcast</label>
+                  <input type="text" id="campaignName" placeholder="Contoh: Promo Akhir Bulan / Pengumuman" class="form-control">
+                </div>
+
+                <!-- Recipient Selection Banner -->
+                <div class="recipients-box">
+                  <div class="recipients-info">
+                    <i data-lucide="users"></i>
+                    <div>
+                      <strong id="composerContactSummary">Belum ada kontak dipilih</strong>
+                      <span id="composerContactDetail">Silakan import Excel atau masukkan nomor</span>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-secondary btn-sm" onclick="switchTab('contacts')">
+                    <i data-lucide="user-plus"></i> Kelola Kontak
+                  </button>
+                </div>
+
+                <!-- Message Box with Quick Variable Chips -->
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="messageContent">Isi Pesan WhatsApp</label>
+                    <span class="char-counter" id="charCounter">0 karakter</span>
+                  </div>
+
+                  <!-- Quick Variable Buttons -->
+                  <div class="variable-chips">
+                    <span class="chip-label">Variabel:</span>
+                    <button type="button" class="chip" onclick="insertVariable('{nama}')">+ {nama}</button>
+                    <button type="button" class="chip" onclick="insertVariable('{nomor}')">+ {nomor}</button>
+                    <button type="button" class="chip chip-spintax" onclick="insertSpintax()">+ Spintax {Halo|Hai|Pagi}</button>
+                  </div>
+
+                  <textarea id="messageContent" rows="6" class="form-control message-textarea" placeholder="Tulis pesan Anda di sini...&#10;&#10;Contoh:&#10;{Halo|Hai|Selamat pagi} {nama}, terima kasih telah bergabung! Terlampir dokumen informasi untuk Anda." required></textarea>
+                </div>
+
+                <!-- Live Spintax & Personalization Preview -->
+                <div class="spintax-preview-box">
+                  <div class="preview-header">
+                    <span><i data-lucide="eye"></i> Pratinjau Tampilan Pesan:</span>
+                    <button type="button" class="btn-link" onclick="updateLivePreview()">Acak Variasi</button>
+                  </div>
+                  <div class="preview-bubble" id="liveMessagePreview">
+                    <em>Ketik pesan di atas untuk melihat simulasi hasil ke penerima...</em>
+                  </div>
+                </div>
+
+                <!-- Media Attachment Dropzone -->
+                <div class="form-group">
+                  <label>Lampiran Media (Foto, PDF, Dokumen)</label>
+                  
+                  <div class="media-dropzone" id="mediaDropzone">
+                    <input type="file" id="mediaInput" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.zip" style="display:none;" onchange="handleMediaSelected(event)">
+                    
+                    <div class="dropzone-empty" id="dropzoneEmpty" onclick="document.getElementById('mediaInput').click()">
+                      <div class="dropzone-icon">
+                        <i data-lucide="upload-cloud"></i>
+                      </div>
+                      <div class="dropzone-text">
+                        <strong>Klik atau seret file media ke sini</strong>
+                        <span>Mendukung Foto (JPG, PNG), PDF, Dokumen Word/Excel (Maks 50MB)</span>
+                      </div>
+                    </div>
+
+                    <div class="dropzone-preview" id="dropzonePreview" style="display: none;">
+                      <div class="preview-thumb-wrap" id="previewThumbWrap">
+                        <!-- Thumbnail or Icon inserted via JS -->
+                      </div>
+                      <div class="file-details">
+                        <strong id="previewFileName">filename.pdf</strong>
+                        <span id="previewFileSize">0 KB</span>
+                      </div>
+                      <button type="button" class="btn-remove-media" onclick="removeSelectedMedia()" title="Hapus Media">
+                        <i data-lucide="trash-2"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="composer-actions">
+                  <button type="button" class="btn-ghost" onclick="saveAsTemplateFromComposer()">
+                    <i data-lucide="bookmark-plus"></i> Simpan Jadi Template
+                  </button>
+                  <button type="submit" class="btn-primary btn-lg" id="btnStartBroadcast">
+                    <i data-lucide="send"></i>
+                    <span>Mulai Kirim Broadcast</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Right Column: Live Monitor & Logs Drawer -->
+            <div class="monitor-card" id="monitorCard">
+              <div class="card-header">
+                <div class="header-left">
+                  <div class="icon-wrap icon-pulse"><i data-lucide="activity"></i></div>
+                  <div>
+                    <h3>Monitor Real-Time</h3>
+                    <p id="monitorStatusSubtitle">Status: Siap / Standby</p>
+                  </div>
+                </div>
+                <div class="header-right" id="broadcastControls" style="display: none;">
+                  <button type="button" class="btn-warning btn-sm" id="btnPauseBroadcast" onclick="pauseBroadcast()">
+                    <i data-lucide="pause"></i> Jeda
+                  </button>
+                  <button type="button" class="btn-success btn-sm" id="btnResumeBroadcast" onclick="resumeBroadcast()" style="display: none;">
+                    <i data-lucide="play"></i> Lanjutkan
+                  </button>
+                  <button type="button" class="btn-danger btn-sm" id="btnStopBroadcast" onclick="stopBroadcast()">
+                    <i data-lucide="square"></i> Hentikan
+                  </button>
+                </div>
+              </div>
+
+              <!-- Stats Summary Cards -->
+              <div class="stats-row">
+                <div class="stat-pill stat-total">
+                  <span class="stat-label">Total Target</span>
+                  <strong class="stat-value" id="statTotal">0</strong>
+                </div>
+                <div class="stat-pill stat-sent">
+                  <span class="stat-label">Berhasil</span>
+                  <strong class="stat-value" id="statSent">0</strong>
+                </div>
+                <div class="stat-pill stat-failed">
+                  <span class="stat-label">Gagal</span>
+                  <strong class="stat-value" id="statFailed">0</strong>
+                </div>
+                <div class="stat-pill stat-pending">
+                  <span class="stat-label">Sisa</span>
+                  <strong class="stat-value" id="statPending">0</strong>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="progress-section">
+                <div class="progress-labels">
+                  <span id="progressText">Progress Pengiriman</span>
+                  <strong id="progressPercent">0%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <!-- Anti-Bot Delay Countdown Banner -->
+              <div class="countdown-card" id="countdownCard" style="display: none;">
+                <div class="countdown-spinner"></div>
+                <div class="countdown-text">
+                  <strong id="countdownMessage">Jeda proteksi anti-banned...</strong>
+                  <span id="countdownTimer">8 detik tersisa sebelum pesan berikutnya</span>
+                </div>
+              </div>
+
+              <!-- Live Activity Feed Log -->
+              <div class="activity-feed-section">
+                <div class="feed-header">
+                  <span><i data-lucide="terminal"></i> Log Aktivitas Pengiriman</span>
+                  <button type="button" class="btn-link" onclick="clearLiveLogs()">Bersihkan Log</button>
+                </div>
+                <div class="activity-feed" id="activityFeed">
+                  <div class="feed-empty" id="feedEmpty">
+                    <i data-lucide="clock"></i>
+                    <p>Log pengiriman pesan akan muncul di sini secara langsung saat broadcast berjalan.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 2: CONTACTS ================= -->
+        <section id="tab-contacts" class="tab-pane">
+          <div class="contacts-layout">
+            <!-- Left: Import Box -->
+            <div class="card import-card">
+              <div class="card-header">
+                <div class="icon-wrap"><i data-lucide="file-spreadsheet"></i></div>
+                <div>
+                  <h3>Import Daftar Kontak</h3>
+                  <p>Unggah file Excel / CSV atau masukkan nomor secara manual</p>
+                </div>
+              </div>
+
+              <!-- Tab selector for Import Method -->
+              <div class="import-tabs">
+                <button class="subtab-btn active" onclick="switchImportSubtab('excel')">
+                  <i data-lucide="upload"></i> Upload Excel / CSV
+                </button>
+                <button class="subtab-btn" onclick="switchImportSubtab('manual')">
+                  <i data-lucide="edit-3"></i> Input Manual
+                </button>
+              </div>
+
+              <!-- Excel Upload Area -->
+              <div id="subtab-excel" class="import-subtab-pane active">
+                <div class="excel-dropzone" onclick="document.getElementById('excelFileInput').click()">
+                  <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" style="display: none;" onchange="handleExcelFileUpload(event)">
+                  <i data-lucide="file-up" class="drop-icon"></i>
+                  <strong>Pilih atau Seret File Excel / CSV</strong>
+                  <p>Mendukung format kolom: <code>nama</code>, <code>phone / nomor</code>, dan kolom custom</p>
+                </div>
+                <div class="excel-sample-download">
+                  <a href="#" onclick="downloadSampleExcel(event)">
+                    <i data-lucide="download"></i> Download Format Contoh Excel (.xlsx)
+                  </a>
+                </div>
+              </div>
+
+              <!-- Manual Input Area -->
+              <div id="subtab-manual" class="import-subtab-pane">
+                <div class="form-group">
+                  <label for="manualContactText">Masukkan Nomor & Nama (1 baris per penerima)</label>
+                  <textarea id="manualContactText" rows="6" class="form-control" placeholder="Contoh format:&#10;08123456789, Budi Santoso&#10;08987654321, Siti Aminah&#10;6281311223344, Hendra"></textarea>
+                  <span class="input-hint">Ketik nomor HP dipisahkan tanda koma dan nama penerima.</span>
+                </div>
+                <button type="button" class="btn-primary" onclick="parseManualContacts()">
+                  <i data-lucide="check"></i> Proses Nomor Manual
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Contact List Table & Actions -->
+            <div class="card contact-list-card">
+              <div class="card-header">
+                <div class="header-left">
+                  <div class="icon-wrap"><i data-lucide="users"></i></div>
+                  <div>
+                    <h3>Daftar Kontak Terpilih (<span id="totalContactsCount">0</span>)</h3>
+                    <p>Kontak yang siap menerima broadcast</p>
+                  </div>
+                </div>
+                <div class="header-right">
+                  <button type="button" class="btn-danger btn-sm" onclick="clearAllContacts()">
+                    <i data-lucide="trash-2"></i> Hapus Semua
+                  </button>
+                  <button type="button" class="btn-primary btn-sm" onclick="useContactsInBroadcast()">
+                    <i data-lucide="send"></i> Gunakan di Broadcast
+                  </button>
+                </div>
+              </div>
+
+              <!-- Contact Stats Badge -->
+              <div class="contact-badges-row">
+                <span class="badge badge-success"><i data-lucide="check-circle-2"></i> Valid: <strong id="validContactCount">0</strong></span>
+                <span class="badge badge-warning"><i data-lucide="copy"></i> Duplikat Dihapus: <strong id="duplicateContactCount">0</strong></span>
+                <span class="badge badge-danger"><i data-lucide="alert-triangle"></i> Tidak Valid: <strong id="invalidContactCount">0</strong></span>
+              </div>
+
+              <!-- Search filter -->
+              <div class="contact-filter-bar">
+                <div class="search-input-wrap">
+                  <i data-lucide="search"></i>
+                  <input type="text" id="contactSearchInput" placeholder="Cari nama atau nomor..." onkeyup="filterContactsTable()">
+                </div>
+              </div>
+
+              <!-- Contacts Table -->
+              <div class="table-responsive">
+                <table class="data-table" id="contactsTable">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Nama</th>
+                      <th>Nomor WhatsApp</th>
+                      <th>Format Internasional</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="contactsTableBody">
+                    <tr class="empty-row">
+                      <td colspan="5" class="text-center">Belum ada kontak. Silakan upload file Excel atau input manual.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 3: TEMPLATES ================= -->
+        <section id="tab-templates" class="tab-pane">
+          <div class="templates-header">
+            <div>
+              <h3>Koleksi Template Pesan</h3>
+              <p>Simpan pesan promosi, pengumuman, atau sapaan rutin agar mudah digunakan kembali.</p>
+            </div>
+            <button type="button" class="btn-primary" onclick="openCreateTemplateModal()">
+              <i data-lucide="plus"></i> Tambah Template Baru
+            </button>
+          </div>
+
+          <div class="templates-grid" id="templatesGrid">
+            <!-- Template cards populated via JS -->
+          </div>
+        </section>
+
+        <!-- ================= TAB 4: HISTORY ================= -->
+        <section id="tab-history" class="tab-pane">
+          <div class="history-header">
+            <div>
+              <h3>Riwayat Kampanye Broadcast</h3>
+              <p>Pantau laporan pengiriman yang telah selesai dan unduh rekapitulasi.</p>
+            </div>
+            <button type="button" class="btn-ghost" onclick="clearCampaignHistory()">
+              <i data-lucide="trash-2"></i> Bersihkan Semua Riwayat
+            </button>
+          </div>
+
+          <div class="history-table-card">
+            <div class="table-responsive">
+              <table class="data-table" id="historyTable">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Nama Kampanye</th>
+                    <th>Total</th>
+                    <th>Berhasil</th>
+                    <th>Gagal</th>
+                    <th>Status</th>
+                    <th>Lampiran</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  <tr class="empty-row">
+                    <td colspan="8" class="text-center">Belum ada riwayat broadcast.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 5: ANTI-BOT SETTINGS ================= -->
+        <section id="tab-settings" class="tab-pane">
+          <div class="settings-container">
+            <div class="card settings-card">
+              <div class="card-header">
+                <div class="icon-wrap icon-shield"><i data-lucide="shield-check"></i></div>
+                <div>
+                  <h3>Konfigurasi Proteksi Anti-Banned & Anti-Bot</h3>
+                  <p>Atur jeda waktu alami dan simulasi ketikan manusia agar akun WhatsApp Anda tetap aman.</p>
+                </div>
+              </div>
+
+              <form id="settingsForm" onsubmit="event.preventDefault(); saveAntiBotSettings();">
+                <!-- Random Delay Settings -->
+                <div class="settings-section">
+                  <h4><i data-lucide="clock"></i> Jeda Waktu Acak Antar Pesan (Random Delay)</h4>
+                  <p class="section-desc">WhatsApp akan mencurigai pengiriman massal jika jeda waktunya selalu sama persis. Sistem kami mengacak waktu di antara rentang berikut:</p>
+                  
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="settingMinDelay">Jeda Minimal (Detik)</label>
+                      <input type="number" id="settingMinDelay" min="2" max="60" value="5" class="form-control">
+                      <span class="input-hint">Rekomendasi: 5 - 8 detik</span>
+                    </div>
+                    <div class="form-group">
+                      <label for="settingMaxDelay">Jeda Maksimal (Detik)</label>
+                      <input type="number" id="settingMaxDelay" min="3" max="120" value="12" class="form-control">
+                      <span class="input-hint">Rekomendasi: 10 - 18 detik</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Typing Presence Simulation -->
+                <div class="settings-section">
+                  <h4><i data-lucide="message-circle-code"></i> Simulasi Status Mengetik (Typing Presence)</h4>
+                  <p class="section-desc">Mengirim sinyal "sedang mengetik..." ke nomor penerima beberapa detik sebelum pesan terkirim untuk menyerupai manusia.</p>
+                  
+                  <div class="form-group">
+                    <label for="settingTypingDuration">Durasi Mengetik (Detik)</label>
+                    <input type="number" id="settingTypingDuration" min="1" max="10" value="3" class="form-control" style="max-width: 300px;">
+                    <span class="input-hint">Rekomendasi: 2 - 4 detik</span>
+                  </div>
+                </div>
+
+                <!-- Batch Resting Pause -->
+                <div class="settings-section">
+                  <div class="toggle-row">
+                    <div>
+                      <h4><i data-lucide="coffee"></i> Istirahat Berkala (Batch Resting Pause)</h4>
+                      <p class="section-desc">Memberikan jeda istirahat ekstra panjang setiap pengiriman sejumlah pesan tertentu.</p>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="settingEnableBatchRest" checked>
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+
+                  <div class="form-row-2" id="batchRestConfigRow">
+                    <div class="form-group">
+                      <label for="settingBatchSize">Istirahat Setiap (Jumlah Pesan)</label>
+                      <input type="number" id="settingBatchSize" min="5" max="100" value="20" class="form-control">
+                      <span class="input-hint">Contoh: istirahat setelah setiap 20 pesan</span>
+                    </div>
+                    <div class="form-group">
+                      <label for="settingBatchRestDuration">Lama Istirahat (Detik)</label>
+                      <input type="number" id="settingBatchRestDuration" min="10" max="300" value="45" class="form-control">
+                      <span class="input-hint">Contoh: istirahat selama 45 detik</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-actions">
+                  <button type="submit" class="btn-primary btn-lg">
+                    <i data-lucide="check"></i> Simpan Pengaturan
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 6: DEVICE / QR SCANNER ================= -->
+        <section id="tab-device" class="tab-pane">
+          <div class="device-container">
+            <!-- Left: QR Code & Status Display -->
+            <div class="card qr-card">
+              <div class="card-header">
+                <div class="icon-wrap"><i data-lucide="qr-code"></i></div>
+                <div>
+                  <h3>Koneksi WhatsApp Multi-Device</h3>
+                  <p>Hubungkan WhatsApp Anda dengan scan QR Code di bawah</p>
+                </div>
+              </div>
+
+              <!-- Connecting / QR State View -->
+              <div id="deviceStateQr" class="device-state-box">
+                <div class="qr-wrapper">
+                  <div class="qr-loading-spinner" id="qrLoadingSpinner">
+                    <div class="spinner"></div>
+                    <span>Membuat QR Code WhatsApp...</span>
+                  </div>
+                  <img id="qrCodeImage" src="" alt="WhatsApp QR Code" style="display: none;">
+                </div>
+                <div class="qr-actions">
+                  <button type="button" class="btn-ghost btn-sm" onclick="requestQrRefresh()">
+                    <i data-lucide="refresh-cw"></i> Muat Ulang QR
+                  </button>
+                </div>
+              </div>
+
+              <!-- Connected State View -->
+              <div id="deviceStateConnected" class="device-state-box" style="display: none;">
+                <div class="connected-badge">
+                  <i data-lucide="check-circle-2"></i>
+                  <span>WhatsApp Terhubung & Siap Digunakan</span>
+                </div>
+                <div class="connected-user-card">
+                  <div class="user-avatar">
+                    <i data-lucide="user"></i>
+                  </div>
+                  <div class="user-info">
+                    <h4 id="deviceUserName">WhatsApp User</h4>
+                    <p id="deviceUserPhone">+62 812-xxxx-xxxx</p>
+                    <span class="session-active-pill"><i data-lucide="wifi"></i> Sesi Aktif Multi-Device</span>
+                  </div>
+                </div>
+                <div class="connected-actions">
+                  <button type="button" class="btn-danger" onclick="logoutWhatsApp()">
+                    <i data-lucide="log-out"></i> Keluar / Ganti Akun
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Instructions Guide -->
+            <div class="card guide-card">
+              <div class="card-header">
+                <div class="icon-wrap"><i data-lucide="help-circle"></i></div>
+                <div>
+                  <h3>Petunjuk Menghubungkan</h3>
+                  <p>Cara menyambungkan WhatsApp HP Anda ke aplikasi</p>
+                </div>
+              </div>
+
+              <div class="instructions-list">
+                <div class="step-item">
+                  <div class="step-num">1</div>
+                  <div class="step-desc">
+                    <strong>Buka WhatsApp di HP Anda</strong>
+                    <p>Pastikan aplikasi WhatsApp di ponsel memiliki koneksi internet yang stabil.</p>
+                  </div>
+                </div>
+                <div class="step-item">
+                  <div class="step-num">2</div>
+                  <div class="step-desc">
+                    <strong>Buka Menu Perangkat Tertaut</strong>
+                    <p>Ketuk ikon <b>Menu (titik tiga)</b> di Android atau <b>Pengaturan</b> di iPhone, lalu pilih <b>Perangkat Tertaut (Linked Devices)</b>.</p>
+                  </div>
+                </div>
+                <div class="step-item">
+                  <div class="step-num">3</div>
+                  <div class="step-desc">
+                    <strong>Tautkan Perangkat & Arahkan Kamera</strong>
+                    <p>Ketuk tombol <b>Tautkan Perangkat</b> dan arahkan kamera HP Anda ke kode QR di samping.</p>
+                  </div>
+                </div>
+                <div class="step-item">
+                  <div class="step-num">4</div>
+                  <div class="step-desc">
+                    <strong>Sesi Tersimpan Otomatis</strong>
+                    <p>Setelah terhubung, sesi login akan tersimpan otomatis dan Anda tidak perlu scan ulang setiap kali membuka aplikasi.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: CREATE / EDIT TEMPLATE -->
+  <div class="modal-overlay" id="templateModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="templateModalTitle">Tambah Template Pesan</h3>
+        <button class="modal-close" onclick="closeTemplateModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="templateForm" onsubmit="event.preventDefault(); saveTemplate();">
+          <input type="hidden" id="templateId">
+          <div class="form-group">
+            <label for="templateTitle">Judul Template</label>
+            <input type="text" id="templateTitle" placeholder="Contoh: Ucapan Promo Ramadan" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="templateMessage">Isi Pesan</label>
+            <textarea id="templateMessage" rows="5" class="form-control" placeholder="Tulis isi template pesan... Anda bisa menggunakan {nama} dan spintax {Halo|Hai}" required></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-ghost" onclick="closeTemplateModal()">Batal</button>
+            <button type="submit" class="btn-primary"><i data-lucide="save"></i> Simpan Template</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SELECT TEMPLATE -->
+  <div class="modal-overlay" id="selectTemplateModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Pilih Template Pesan</h3>
+        <button class="modal-close" onclick="closeSelectTemplateModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="select-template-list" id="selectTemplateList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JavaScript Scripts -->
+  <script src="js/socket.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

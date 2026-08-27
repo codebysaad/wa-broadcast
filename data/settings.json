@@ -1,0 +1,10 @@
+{
+  "minDelay": 5,
+  "maxDelay": 12,
+  "typingDuration": 3,
+  "enableBatchRest": true,
+  "batchSize": 20,
+  "batchRestDuration": 45,
+  "autoRetryFailed": false,
+  "maxRetryCount": 1
+}

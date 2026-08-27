@@ -1,0 +1,118 @@
+[
+  {
+    "id": "camp_1787795096302",
+    "name": "Undangan  Rapat Koordinasi PPL FEBI UIN Sunan Kudus",
+    "total": 81,
+    "sent": 0,
+    "failed": 5,
+    "status": "stopped",
+    "startedAt": "2026-08-27T01:45:43.093Z",
+    "finishedAt": "2026-08-27T01:45:43.092Z",
+    "message": "Yth. Pimpinan {nama}\r\n\r\nAssalamualaikum warahmatullahi wabarakatuh\r\nPuji Syukur kami panjatkan kepada Allah SWT atas segala limpahan rahmat, karunia serta semoga kita selalu dalam lindungan-Nya, Aamiin. \r\nSehubungan dengan akan dilaksanakannya kegiatan Praktik Pengalaman Lapangan (PPL), kami mohon kesediaan Bapak/Ibu pada :\r\n\tHari\t \t        : Rabu\r\n\tTanggal\t        : 2 September 2026\r\n\tWaktu\t\t: 08.00 WIB s.d. selesai\r\n\tTempat\t        : Ruang Amphitheater Gedung Laboratorium Terpadu Lantai 3\r\n       Acara \t       : Rapat Koordinasi PPL\r\nSebagai kelengkapan administrasi, kami mohon kesediaan Bapak/Ibu untuk dapat membawa Surat Tugas Instansi.\r\nDemikian surat undangan ini kami buat. Atas kesediaan dan kehadirannya, kami ucapkan Terima Kasih.\r\nWassalamu’alaikum Warahmatullahi Wabarakatuh\r\n\r\nttd\r\nDekan FEBI UIN Sunan Kudus",
+    "hasMedia": true,
+    "mediaName": "Undangan Rapat Koordinasi PPL Eksternal.pdf",
+    "logs": [
+      {
+        "timestamp": "08.45.43",
+        "type": "system",
+        "status": "warning",
+        "message": "🏁 Broadcast selesai! Total: 81, Berhasil: 0, Gagal: 5."
+      },
+      {
+        "timestamp": "08.45.43",
+        "type": "system",
+        "status": "danger",
+        "message": "🛑 Broadcast dihentikan oleh pengguna."
+      },
+      {
+        "timestamp": "08.45.38",
+        "phone": "6285740763646",
+        "name": "Dinas Kepemudaan Olahraga dan Pariwisata Kab. Pati",
+        "status": "failed",
+        "message": "Gagal: Connection Closed"
+      },
+      {
+        "timestamp": "08.45.25",
+        "phone": "6282323939833",
+        "name": "Dinas Pemberdayaan Masyarakat dan Desa Kab. Pati",
+        "status": "failed",
+        "message": "Gagal: Connection Closed"
+      },
+      {
+        "timestamp": "08.45.15",
+        "phone": "6281210474487",
+        "name": "BPS PATI",
+        "status": "failed",
+        "message": "Gagal: Connection Closed"
+      },
+      {
+        "timestamp": "08.45.05",
+        "phone": "6285290601851",
+        "name": "BPS KUDUS",
+        "status": "failed",
+        "message": "Gagal: Connection Closed"
+      },
+      {
+        "timestamp": "08.44.59",
+        "phone": "6285225067386",
+        "name": "BMT Al- AMIN KUDUS",
+        "status": "failed",
+        "message": "Gagal: Connection Closed"
+      },
+      {
+        "timestamp": "08.44.56",
+        "type": "system",
+        "status": "info",
+        "message": "🚀 Memulai broadcast \"Undangan  Rapat Koordinasi PPL FEBI UIN Sunan Kudus\" ke 81 penerima."
+      }
+    ]
+  },
+  {
+    "id": "camp_1787793975095",
+    "name": "Undangan  Rapat Koordinasi PPL FEBI UIN Sunan Kudus",
+    "total": 3,
+    "sent": 3,
+    "failed": 0,
+    "status": "completed",
+    "startedAt": "2026-08-27T01:26:44.406Z",
+    "finishedAt": "2026-08-27T01:26:44.405Z",
+    "message": "Assalamualaikum warahmatullahi wabarakatuh\r\nPuji Syukur kami panjatkan kepada Allah SWT atas segala limpahan rahmat, karunia serta semoga kita selalu dalam lindungan-Nya, Aamiin. \r\nSehubungan dengan akan dilaksanakannya kegiatan Praktik Pengalaman Lapangan (PPL), kami mohon kesediaan Bapak/Ibu {nama} besok pada :\r\n\tHari\t \t        : Rabu\r\n\tTanggal\t        : 2 September 2026\r\n\tWaktu\t\t: 08.00 WIB s.d. selesai\r\n\tTempat\t        : Ruang Amphitheater Gedung Laboratorium Terpadu Lantai 3\r\n       Acara \t       : Rapat Koordinasi PPL\r\nSebagai kelengkapan administrasi, kami mohon kesediaan Bapak/Ibu untuk dapat membawa Surat Tugas Instansi.\r\nDemikian surat undangan ini kami buat. Atas kesediaan dan kehadirannya, kami ucapkan Terima Kasih.\r\nWassalamu’alaikum Warahmatullahi Wabarakatuh",
+    "hasMedia": true,
+    "mediaName": "Undangan Rapat Koordinasi PPL Eksternal.pdf",
+    "logs": [
+      {
+        "timestamp": "08.26.44",
+        "type": "system",
+        "status": "success",
+        "message": "🏁 Broadcast selesai! Total: 3, Berhasil: 3, Gagal: 0."
+      },
+      {
+        "timestamp": "08.26.44",
+        "phone": "6285700052655",
+        "name": "Nisa",
+        "status": "success",
+        "message": "Assalamualaikum warahmatullahi wabarakatuh\r\nPuji Syukur kami..."
+      },
+      {
+        "timestamp": "08.26.29",
+        "phone": "6281329252526",
+        "name": "Saad",
+        "status": "success",
+        "message": "Assalamualaikum warahmatullahi wabarakatuh\r\nPuji Syukur kami..."
+      },
+      {
+        "timestamp": "08.26.19",
+        "phone": "6285875891806",
+        "name": "Saad Fauzi",
+        "status": "success",
+        "message": "Assalamualaikum warahmatullahi wabarakatuh\r\nPuji Syukur kami..."
+      },
+      {
+        "timestamp": "08.26.15",
+        "type": "system",
+        "status": "info",
+        "message": "🚀 Memulai broadcast \"Undangan  Rapat Koordinasi PPL FEBI UIN Sunan Kudus\" ke 3 penerima."
+      }
+    ]
+  }
+]
